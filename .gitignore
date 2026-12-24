@@ -1,0 +1,18 @@
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+npm-debug.log*
+coverage/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+
+# Local scratch files
+*.log
+tmp/

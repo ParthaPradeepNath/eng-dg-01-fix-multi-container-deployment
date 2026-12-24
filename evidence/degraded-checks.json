@@ -1,0 +1,1 @@
+{"error":{"code":"DATABASE_UNAVAILABLE","message":"MongoDB is not connected. Retry once the database handshake completes."}}

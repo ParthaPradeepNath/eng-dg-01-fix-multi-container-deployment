@@ -1,0 +1,64 @@
+StackPulse smoke test
+  web: http://localhost:8080
+  api: http://127.0.0.1:5000
+
+1. Container health (docker compose)
+NAME                 SERVICE   STATUS
+stackpulse-api       api       Up 19 seconds (healthy)
+stackpulse-mongodb   mongodb   Up 25 seconds (healthy)
+stackpulse-web       web       Up 14 seconds (healthy)
+  [PASS] mongodb, api, and web are running and healthy
+
+2. Network exposure
+  [PASS] mongodb publishes no host port (internal to stackpulse-net)
+  [PASS] api is bound to loopback only (127.0.0.1:5000)
+
+3. Web tier, API, MongoDB, proxy, and checklist CRUD
+  [PASS] GET / serves the StackPulse dashboard
+  [PASS] dashboard HTML references the local stylesheet and script
+  [PASS] security headers are present on the web tier
+  [PASS] GET /healthz returns 200 ok (web container health probe)
+  [PASS] GET /api/health through Nginx returns HTTP 200
+  [PASS] health status is 'ok'
+  [PASS] service reports stackpulse-api v1.0.0
+  [PASS] API resolved the Compose service name mongodb:27017
+  [PASS] MongoDB database and authSource are correct
+  [PASS] MongoDB handshake is connected with a live ping
+  [PASS] API detected that the request arrived through the web proxy
+  [PASS] all four connectivity checks are reported
+  [PASS] all four connectivity checks pass through the web tier
+  [PASS] web proxy check was satisfied by Nginx's X-StackPulse-Proxy header
+  [PASS] connection URI is masked and never leaks the password
+  [PASS] direct loopback API request succeeds and is not marked as proxied
+
+4. Checklist CRUD through the web tier
+  [PASS] GET /api/checks returns the seeded checklist
+  [PASS] checklist summary matches the stored documents
+  [PASS] POST /api/checks rejects an empty title with 400 VALIDATION_ERROR
+  [PASS] POST /api/checks creates a pending General step (HTTP 201)
+  [PASS] PATCH /api/checks/:id marks the step as passed
+  [PASS] the updated step is persisted and returned by a fresh GET
+  [PASS] DELETE /api/checks/:id returns HTTP 204
+  [PASS] deleted step is gone from MongoDB
+  [PASS] unknown /api route returns 404 NOT_FOUND
+
+5. Persistence across a full stack restart
+  [PASS] created a temporary step before restarting
+  [INFO] Running: docker compose restart
+ Container stackpulse-mongodb Restarting 
+ Container stackpulse-mongodb Started 
+ Container stackpulse-mongodb Waiting 
+ Container stackpulse-mongodb Healthy 
+ Container stackpulse-api Restarting 
+ Container stackpulse-api Started 
+ Container stackpulse-api Waiting 
+ Container stackpulse-api Healthy 
+ Container stackpulse-web Restarting 
+ Container stackpulse-web Started 
+  [PASS] API, MongoDB, and web recover to healthy on their own after restart
+  [PASS] the step survives a full restart in the named volume stackpulse-mongo-data
+  [PASS] deleted the temporary persistence step after the test
+
+Result
+  All smoke checks passed.
+  Persistence across docker compose restart was included.
